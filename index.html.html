@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Co Pvt. Ltd</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f6f2;--sidebar:#1a1a18;--surface:#ffffff;--border:#e8e6e0;
+  --text:#1a1a18;--muted:#888780;--green:#22a066;--green-light:#e8f7f1;
+  --amber:#d4860e;--amber-light:#fdf5e6;--red:#c94040;--red-light:#fdf0f0;
+  --blue:#2563b0;--blue-light:#edf3fc;
+  --radius:10px;--font-main:'Outfit',sans-serif;--font-head:'Syne',sans-serif;
+}
+body{font-family:var(--font-main);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex}
+.sidebar{width:220px;min-width:220px;background:var(--sidebar);color:#e8e6e0;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid #2a2a28}
+.sidebar-logo .co{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;line-height:1.1}
+.sidebar-logo .tagline{font-size:10px;color:#666;margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+.nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;cursor:pointer;font-size:13px;color:#a0a09a;transition:all .15s;border-left:2px solid transparent;user-select:none}
+.nav-item:hover{color:#fff;background:#232321}
+.nav-item.active{color:#fff;background:#232321;border-left-color:var(--green)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.8}
+.nav-item.active svg{opacity:1}
+.nav-section{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#444;padding:16px 18px 4px;font-weight:600}
+.sidebar-footer{padding:14px 18px;border-top:1px solid #2a2a28;font-size:11px;color:#555}
+.sidebar-footer strong{color:#888;display:block}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-family:var(--font-head);font-size:17px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-size:12px;font-family:var(--font-main);font-weight:500;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:#1a8555}
+.btn-outline{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #f5c5c5}
+.btn-danger:hover{background:#fce0e0}
+.content{flex:1;overflow-y:auto;padding:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{padding:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-value{font-family:var(--font-head);font-size:26px;font-weight:700}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.stat-green{color:var(--green)}
+.stat-amber{color:var(--amber)}
+.stat-red{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:1px solid var(--border)}
+th{text-align:left;padding:10px 12px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid var(--bg)}
+tr:hover td{background:#faf9f7}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-gray{background:var(--border);color:var(--muted)}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.3px}
+.form-control{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:var(--font-main);color:var(--text);background:var(--surface);outline:none;transition:border .15s}
+.form-control:focus{border-color:var(--green)}
+select.form-control{cursor:pointer}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--surface);border-radius:12px;width:90%;max-width:560px;max-height:88vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:var(--font-head);font-size:17px;font-weight:600}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.invoice-items{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:14px 0}
+.invoice-item-row{display:grid;grid-template-columns:2fr 80px 100px 80px 24px;gap:8px;padding:8px 12px;align-items:center;border-bottom:1px solid var(--bg);font-size:13px}
+.invoice-item-row.header{background:var(--bg);font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.invoice-total{background:var(--bg);border-radius:8px;padding:14px 16px;margin-top:10px}
+.invoice-total-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:13px}
+.invoice-total-row.grand{font-size:16px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;margin-top:8px}
+.roster-grid{display:grid;grid-template-columns:120px repeat(7,1fr);border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:12px}
+.roster-cell{padding:8px 6px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
+.roster-cell.header{background:var(--bg);font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;min-height:36px}
+.roster-cell.staff-name{justify-content:flex-start;padding-left:12px;font-weight:500;background:#faf9f7;font-size:12px}
+.shift-badge{background:var(--green-light);color:var(--green);border-radius:4px;padding:2px 6px;font-size:10px;font-weight:500;cursor:pointer}
+.shift-off{color:var(--border);font-size:10px}
+.search-bar{position:relative}
+.search-bar input{padding-left:32px}
+.search-bar .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);width:14px;height:14px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-family:var(--font-head);font-size:16px;font-weight:600}
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a18;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:200;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--green-light);color:var(--green);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.company-logo{width:36px;height:36px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:13px;font-weight:700;color:#fff}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="company-logo">CC</div>
+      <div>
+        <div class="co" id="co-name-display">Clean Co</div>
+        <div class="tagline">Pvt. Ltd · Nepal</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Sales</div>
+    <div class="nav-item" onclick="showPage('invoices')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Invoices
+    </div>
+    <div class="nav-item" onclick="showPage('inventory')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Inventory
+    </div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="showPage('roster')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Staff Roster
+    </div>
+    <div class="nav-item" onclick="showPage('settings')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <strong>Admin</strong>
+    admin@cleanco.np
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-right">
+      <div id="topbar-actions"></div>
+      <div style="display:flex;align-items:center;gap:8px;border-left:1px solid var(--border);padding-left:12px;margin-left:4px">
+        <div class="avatar">AD</div>
+        <span style="font-size:12px;color:var(--muted)">Admin</span>
+      </div>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script>
+let state = {
+  company:{name:'Clean Co Pvt. Ltd',address:'Kathmandu, Nepal',phone:'+977-1-4000000',email:'info@cleanco.np',taxNo:'PAN-123456789',taxRate:13},
+  customers:[
+    {id:1,name:'Rajesh Sharma',phone:'98XXXXXXX1',email:'rajesh@email.com',address:'Lazimpat, KTM'},
+    {id:2,name:'Sunita Thapa',phone:'98XXXXXXX2',email:'sunita@email.com',address:'Patan, Lalitpur'},
+    {id:3,name:'Bikram Rai',phone:'98XXXXXXX3',email:'bikram@email.com',address:'Bhaktapur'},
+  ],
+  products:[
+    {id:1,name:'Floor Cleaner 1L',category:'Cleaning',price:350,stock:48,sku:'FC-001'},
+    {id:2,name:'Disinfectant Spray',category:'Sanitizers',price:520,stock:3,sku:'DS-002'},
+    {id:3,name:'Mop Set Deluxe',category:'Equipment',price:1200,stock:15,sku:'MS-003'},
+    {id:4,name:'Rubber Gloves (pair)',category:'Safety',price:180,stock:0,sku:'RG-004'},
+    {id:5,name:'Window Cleaner 500ml',category:'Cleaning',price:280,stock:22,sku:'WC-005'},
+  ],
+  invoices:[
+    {id:'INV-001',customerId:1,date:'2025-01-10',items:[{productId:1,name:'Floor Cleaner 1L',qty:5,price:350},{productId:3,name:'Mop Set Deluxe',qty:1,price:1200}],status:'paid',tax:13},
+    {id:'INV-002',customerId:2,date:'2025-01-12',items:[{productId:2,name:'Disinfectant Spray',qty:3,price:520}],status:'pending',tax:13},
+    {id:'INV-003',customerId:3,date:'2025-01-15',items:[{productId:5,name:'Window Cleaner 500ml',qty:10,price:280}],status:'overdue',tax:13},
+  ],
+  staff:[
+    {id:1,name:'Arjun Basnet',role:'Supervisor',phone:'98XXXXXXX5',email:'arjun@cleanco.np'},
+    {id:2,name:'Laxmi Gurung',role:'Cleaner',phone:'98XXXXXXX6',email:'laxmi@cleanco.np'},
+    {id:3,name:'Deepak KC',role:'Cleaner',phone:'98XXXXXXX7',email:'deepak@cleanco.np'},
+    {id:4,name:'Sita Tamang',role:'Driver',phone:'98XXXXXXX8',email:'sita@cleanco.np'},
+  ],
+  shifts:{},
+  nextInvId:4,nextCustId:4,nextProdId:6,nextStaffId:5,
+};
+
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SHIFT_OPTIONS=['Morning 6-2','Day 9-5','Evening 2-10','Off'];
+
+function toast(msg,dur=2500){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),dur);
+}
+function modal(html){document.getElementById('modal-root').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()">${html}</div>`;}
+function closeModal(){document.getElementById('modal-root').innerHTML='';}
+function invoiceTotal(inv){const sub=inv.items.reduce((s,i)=>s+(i.qty*i.price),0);const tax=sub*inv.tax/100;return{sub,tax,total:sub+tax};}
+function fmt(n){return'NPR '+Math.round(n).toLocaleString('en-IN');}
+function badgify(s){const m={paid:'badge-green',pending:'badge-amber',overdue:'badge-red',draft:'badge-gray'};return`<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;}
+
+function showPage(page){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const items=[...document.querySelectorAll('.nav-item')];
+  const idx=items.findIndex(el=>el.getAttribute('onclick')===`showPage('${page}')`);
+  if(idx>=0)items[idx].classList.add('active');
+  const titles={dashboard:'Dashboard',invoices:'Invoices',inventory:'Inventory',roster:'Staff Roster',settings:'Settings'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+  const actions={invoices:`<button class="btn btn-primary btn-sm" onclick="showNewInvoiceModal()">+ New Invoice</button>`,inventory:`<button class="btn btn-primary btn-sm" onclick="showNewProductModal(null)">+ Add Product</button>`,roster:`<button class="btn btn-primary btn-sm" onclick="showNewStaffModal()">+ Add Staff</button>`};
+  document.getElementById('topbar-actions').innerHTML=actions[page]||'';
+  ({dashboard:renderDashboard,invoices:renderInvoices,inventory:renderInventory,roster:renderRoster,settings:renderSettings}[page]||renderDashboard)();
+}
+
+function renderDashboard(){
+  const totalSales=state.invoices.filter(i=>i.status==='paid').reduce((s,i)=>s+invoiceTotal(i).total,0);
+  const pending=state.invoices.filter(i=>i.status==='pending').length;
+  const overdue=state.invoices.filter(i=>i.status==='overdue').length;
+  const lowStock=state.products.filter(p=>p.stock<=5).length;
+  document.getElementById('content').innerHTML=`
+  <div class="grid-4" style="margin-bottom:20px">
+    <div class="card card-sm"><div class="stat-label">Total Sales</div><div class="stat-value stat-green">${fmt(totalSales)}</div><div class="stat-sub">${state.invoices.filter(i=>i.status==='paid').length} paid invoices</div></div>
+    <div class="card card-sm"><div class="stat-label">Pending Invoices</div><div class="stat-value stat-amber">${pending}</div><div class="stat-sub">${overdue} overdue</div></div>
+    <div class="card card-sm"><div class="stat-label">Low Stock Items</div><div class="stat-value stat-red">${lowStock}</div><div class="stat-sub">Need restocking</div></div>
+    <div class="card card-sm"><div class="stat-label">Staff Count</div><div class="stat-value">${state.staff.length}</div><div class="stat-sub">Active employees</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-header"><div class="section-title">Recent Invoices</div></div>
+      <table><thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+        ${[...state.invoices].reverse().slice(0,5).map(inv=>{const c=state.customers.find(x=>x.id===inv.customerId);const{total}=invoiceTotal(inv);return`<tr><td style="font-weight:500">${inv.id}</td><td>${c?c.name:'—'}</td><td>${fmt(total)}</td><td>${badgify(inv.status)}</td></tr>`;}).join('')}
+      </tbody></table>
+    </div>
+    <div class="card">
+      <div class="section-header"><div class="section-title">Inventory Alerts</div></div>
+      <table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th></tr></thead><tbody>
+        ${state.products.filter(p=>p.stock<=5).map(p=>`<tr><td style="font-weight:500">${p.name}</td><td style="color:var(--muted)">${p.sku}</td><td><span class="badge ${p.stock===0?'badge-red':'badge-amber'}">${p.stock===0?'Out':'Low: '+p.stock}</span></td></tr>`).join()||'<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:20px">All products in stock ✓</td></tr>'}
+      </tbody></table>
+    </div>
+  </div>`;
+}
+
+function renderInvoices(){
+  document.getElementById('content').innerHTML=`
+  <div class="card" style="margin-bottom:16px"><div class="search-bar">
+    <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="form-control" id="inv-search" placeholder="Search invoices..." oninput="filterInvoices()" style="padding-left:32px">
+  </div></div>
+  <div class="card"><table><thead><tr><th>Invoice #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inv-table-body"></tbody></table></div>`;
+  filterInvoices();
+}
+function filterInvoices(){
+  const q=(document.getElementById('inv-search')||{}).value?.toLowerCase()||'';
+  const filtered=state.invoices.filter(inv=>{const c=state.customers.find(x=>x.id===inv.customerId);return inv.id.toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q));});
+  document.getElementById('inv-table-body').innerHTML=filtered.map(inv=>{
+    const c=state.customers.find(x=>x.id===inv.customerId);const{total}=invoiceTotal(inv);
+    return`<tr><td style="font-weight:600;color:var(--blue)">${inv.id}</td><td>${c?c.name:'Unknown'}</td><td>${inv.date}</td><td>${fmt(total)}</td><td>${badgify(inv.status)}</td>
+    <td><div style="display:flex;gap:6px">
+      <button class="btn btn-outline btn-sm" onclick="viewInvoice('${inv.id}')">View</button>
+      <button class="btn btn-outline btn-sm" onclick="downloadPDF('${inv.id}')">PDF</button>
+      <button class="btn btn-outline btn-sm" onclick="markPaid('${inv.id}')">Mark Paid</button>
+    </div></td></tr>`;
+  }).join()||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">No invoices found</td></tr>';
+}
+function markPaid(id){const inv=state.invoices.find(i=>i.id===id);if(inv){inv.status='paid';renderInvoices();renderDashboard&&showPage('invoices');toast('Marked as paid');}}
+
+function viewInvoice(id){
+  const inv=state.invoices.find(i=>i.id===id);if(!inv)return;
+  const c=state.customers.find(x=>x.id===inv.customerId)||{name:'Unknown',address:'',phone:''};
+  const{sub,tax,total}=invoiceTotal(inv);
+  modal(`<div class="modal"><div class="modal-header"><div class="modal-title">Invoice ${inv.id}</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-primary btn-sm" onclick="downloadPDF('${inv.id}')">Download PDF</button>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+      <div><div style="font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--green)">${state.company.name}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">${state.company.address} · ${state.company.phone}</div>
+        <div style="font-size:12px;color:var(--muted)">PAN: ${state.company.taxNo}</div></div>
+      <div style="text-align:right"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Invoice</div>
+        <div style="font-size:18px;font-weight:700">${inv.id}</div>
+        <div style="font-size:12px;color:var(--muted)">${inv.date}</div>
+        <div style="margin-top:6px">${badgify(inv.status)}</div></div>
+    </div>
+    <div style="background:var(--bg);border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px">
+      <div style="font-weight:600;margin-bottom:4px">Bill To:</div>
+      <div>${c.name}</div><div style="color:var(--muted)">${c.address} · ${c.phone}</div>
+    </div>
+    <div class="invoice-items">
+      <div class="invoice-item-row header"><span>Item</span><span>Qty</span><span>Price</span><span>Total</span><span></span></div>
+      ${inv.items.map(it=>`<div class="invoice-item-row"><span>${it.name}</span><span>${it.qty}</span><span>${fmt(it.price)}</span><span>${fmt(it.qty*it.price)}</span><span></span></div>`).join('')}
+    </div>
+    <div class="invoice-total">
+      <div class="invoice-total-row"><span>Subtotal</span><span>${fmt(sub)}</span></div>
+      <div class="invoice-total-row"><span>VAT (${inv.tax}%)</span><span>${fmt(tax)}</span></div>
+      <div class="invoice-total-row grand"><span>Total</span><span>${fmt(total)}</span></div>
+    </div>
+    <div style="margin-top:20px;font-size:11px;color:var(--muted);text-align:center;border-top:1px solid var(--border);padding-top:12px">Thank you for your business · ${state.company.email}</div>
+  </div>`);
+}
+
+let _niItems=[];
+function showNewInvoiceModal(){
+  const custOpts=state.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  const prodOpts=state.products.map(p=>`<option value="${p.id}">${p.name} — ${fmt(p.price)}</option>`).join('');
+  _niItems=[];
+  modal(`<div class="modal" style="max-width:620px"><div class="modal-header"><div class="modal-title">New Invoice</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Customer</label><select class="form-control" id="ni-cust"><option value="">Select customer</option>${custOpts}</select></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-control" type="date" id="ni-date" value="${new Date().toISOString().split('T')[0]}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Add Product</label>
+      <div style="display:flex;gap:8px">
+        <select class="form-control" id="ni-prod">${prodOpts}</select>
+        <input class="form-control" type="number" id="ni-qty" placeholder="Qty" min="1" value="1" style="width:80px">
+        <button class="btn btn-outline btn-sm" onclick="addNiItem()">Add</button>
+      </div>
+    </div>
+    <div class="invoice-items"><div class="invoice-item-row header"><span>Item</span><span>Qty</span><span>Price</span><span>Total</span><span></span></div><div id="ni-items"></div></div>
+    <div class="invoice-total" id="ni-total" style="display:none"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewInvoice()">Save Invoice</button>
+    </div>
+  </div>`);
+}
+function addNiItem(){
+  const pid=parseInt(document.getElementById('ni-prod').value);
+  const qty=parseInt(document.getElementById('ni-qty').value)||1;
+  const prod=state.products.find(p=>p.id===pid);if(!prod)return;
+  const ex=_niItems.find(i=>i.productId===pid);
+  if(ex)ex.qty+=qty;else _niItems.push({productId:pid,name:prod.name,qty,price:prod.price});
+  renderNiItems();
+}
+function removeNiItem(i){_niItems.splice(i,1);renderNiItems();}
+function renderNiItems(){
+  const sub=_niItems.reduce((s,i)=>s+(i.qty*i.price),0);
+  const tax=state.company.taxRate;const taxAmt=sub*tax/100;
+  document.getElementById('ni-items').innerHTML=_niItems.map((it,i)=>`
+    <div class="invoice-item-row"><span>${it.name}</span>
+    <span><input type="number" value="${it.qty}" min="1" style="width:55px;padding:3px 6px;border:1px solid var(--border);border-radius:5px;font-size:12px" onchange="_niItems[${i}].qty=+this.value;renderNiItems()"></span>
+    <span>${fmt(it.price)}</span><span>${fmt(it.qty*it.price)}</span>
+    <span><button onclick="removeNiItem(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button></span></div>`).join('');
+  const tot=document.getElementById('ni-total');
+  if(_niItems.length){tot.style.display='block';tot.innerHTML=`<div class="invoice-total-row"><span>Subtotal</span><span>${fmt(sub)}</span></div><div class="invoice-total-row"><span>VAT (${tax}%)</span><span>${fmt(taxAmt)}</span></div><div class="invoice-total-row grand"><span>Total</span><span>${fmt(sub+taxAmt)}</span></div>`;}
+  else tot.style.display='none';
+}
+function saveNewInvoice(){
+  const custId=parseInt(document.getElementById('ni-cust').value);
+  const date=document.getElementById('ni-date').value;
+  if(!custId){toast('Please select a customer');return;}
+  if(!_niItems.length){toast('Add at least one item');return;}
+  const id=`INV-${String(state.nextInvId++).padStart(3,'0')}`;
+  _niItems.forEach(it=>{const p=state.products.find(pr=>pr.id===it.productId);if(p)p.stock=Math.max(0,p.stock-it.qty);});
+  state.invoices.push({id,customerId:custId,date,items:[..._niItems],status:'pending',tax:state.company.taxRate});
+  _niItems=[];closeModal();toast('Invoice saved!');showPage('invoices');
+}
+
+function downloadPDF(id){
+  const inv=state.invoices.find(i=>i.id===id);
+  if(!inv||!window.jspdf){toast('PDF loading, try again');return;}
+  const c=state.customers.find(x=>x.id===inv.customerId)||{name:'Unknown',address:'',phone:''};
+  const{sub,tax,total}=invoiceTotal(inv);
+  const{jsPDF}=window.jspdf;const doc=new jsPDF();
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(34,160,102);doc.text(state.company.name,14,20);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,100,100);
+  doc.text(`${state.company.address} | ${state.company.phone} | ${state.company.email}`,14,27);
+  doc.text(`PAN: ${state.company.taxNo}`,14,33);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(30,30,30);doc.text(inv.id,196,20,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,100,100);doc.text(inv.date,196,27,{align:'right'});
+  doc.setDrawColor(220,220,220);doc.line(14,38,196,38);
+  doc.setFontSize(10);doc.setTextColor(30,30,30);doc.setFont('helvetica','bold');doc.text('Bill To:',14,46);
+  doc.setFont('helvetica','normal');doc.text(c.name,14,53);doc.setTextColor(100,100,100);doc.text(`${c.address} | ${c.phone}`,14,59);
+  let y=75;doc.setFillColor(248,246,242);doc.rect(14,y-6,182,8,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(100,100,100);
+  doc.text('ITEM',16,y);doc.text('QTY',120,y,{align:'right'});doc.text('PRICE',150,y,{align:'right'});doc.text('TOTAL',194,y,{align:'right'});
+  y+=8;doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);
+  inv.items.forEach(it=>{
+    doc.text(it.name,16,y);doc.text(String(it.qty),120,y,{align:'right'});
+    doc.text('NPR '+it.price.toLocaleString(),150,y,{align:'right'});
+    doc.text('NPR '+(it.qty*it.price).toLocaleString(),194,y,{align:'right'});
+    doc.setDrawColor(240,240,240);doc.line(14,y+3,196,y+3);y+=10;
+  });
+  y+=5;doc.setTextColor(100,100,100);
+  doc.text('Subtotal:',150,y,{align:'right'});doc.text('NPR '+Math.round(sub).toLocaleString(),194,y,{align:'right'});y+=8;
+  doc.text(`VAT (${inv.tax}%):`,150,y,{align:'right'});doc.text('NPR '+Math.round(tax).toLocaleString(),194,y,{align:'right'});y+=8;
+  doc.setFont('helvetica','bold');doc.setTextColor(30,30,30);
+  doc.text('TOTAL:',150,y,{align:'right'});doc.text('NPR '+Math.round(total).toLocaleString(),194,y,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setTextColor(150,150,150);doc.setFontSize(8);
+  doc.text('Thank you for your business.',105,280,{align:'center'});
+  doc.save(`${inv.id}.pdf`);toast('PDF downloaded!');
+}
+
+function renderInventory(){
+  const cats=[...new Set(state.products.map(p=>p.category))];
+  document.getElementById('content').innerHTML=`
+  <div class="card" style="margin-bottom:16px"><div style="display:flex;gap:10px;align-items:center">
+    <div class="search-bar" style="flex:1"><svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="form-control" id="prod-search" placeholder="Search products..." oninput="filterProducts()" style="padding-left:32px"></div>
+    <select class="form-control" id="cat-filter" onchange="filterProducts()" style="width:160px"><option value="">All Categories</option>${cats.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+  </div></div>
+  <div class="card"><table><thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="prod-table-body"></tbody></table></div>`;
+  filterProducts();
+}
+function filterProducts(){
+  const q=(document.getElementById('prod-search')||{}).value?.toLowerCase()||'';
+  const cat=(document.getElementById('cat-filter')||{}).value||'';
+  const filtered=state.products.filter(p=>(p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q))&&(!cat||p.category===cat));
+  document.getElementById('prod-table-body').innerHTML=filtered.map(p=>`<tr>
+    <td style="color:var(--muted);font-size:12px">${p.sku}</td><td style="font-weight:500">${p.name}</td>
+    <td><span class="badge badge-blue">${p.category}</span></td><td>${fmt(p.price)}</td>
+    <td><span class="badge ${p.stock===0?'badge-red':p.stock<=5?'badge-amber':'badge-green'}">${p.stock===0?'Out of stock':p.stock+' units'}</span></td>
+    <td><div style="display:flex;gap:6px">
+      <button class="btn btn-outline btn-sm" onclick="showNewProductModal(${p.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+    </div></td></tr>`).join()||'<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">No products found</td></tr>';
+}
+function showNewProductModal(id){
+  const p=id?state.products.find(pr=>pr.id===id):{name:'',category:'Cleaning',price:'',stock:'',sku:''};
+  const isEdit=!!id;
+  modal(`<div class="modal" style="max-width:460px"><div class="modal-header"><div class="modal-title">${isEdit?'Edit Product':'New Product'}</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Product Name</label><input class="form-control" id="p-name" value="${p.name}" placeholder="e.g. Floor Cleaner 1L"></div>
+      <div class="form-group"><label class="form-label">SKU</label><input class="form-control" id="p-sku" value="${p.sku}" placeholder="e.g. FC-001"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Category</label><select class="form-control" id="p-cat">${['Cleaning','Sanitizers','Equipment','Safety','Other'].map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Price (NPR)</label><input class="form-control" type="number" id="p-price" value="${p.price}" placeholder="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Stock Quantity</label><input class="form-control" type="number" id="p-stock" value="${p.stock}" placeholder="0"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct(${id||'null'})">${isEdit?'Update':'Add Product'}</button>
+    </div>
+  </div>`);
+}
+function saveProduct(id){
+  const name=document.getElementById('p-name').value.trim();
+  const sku=document.getElementById('p-sku').value.trim();
+  const category=document.getElementById('p-cat').value;
+  const price=parseFloat(document.getElementById('p-price').value)||0;
+  const stock=parseInt(document.getElementById('p-stock').value)||0;
+  if(!name){toast('Product name required');return;}
+  if(id){const p=state.products.find(pr=>pr.id===id);Object.assign(p,{name,sku,category,price,stock});toast('Product updated!');}
+  else{state.products.push({id:state.nextProdId++,name,sku,category,price,stock});toast('Product added!');}
+  closeModal();renderInventory();
+}
+function deleteProduct(id){if(!confirm('Delete this product?'))return;state.products=state.products.filter(p=>p.id!==id);renderInventory();toast('Product deleted');}
+
+function renderRoster(){
+  document.getElementById('content').innerHTML=`
+  <div class="card" style="margin-bottom:16px"><div style="display:flex;align-items:center;justify-content:space-between">
+    <div><div class="section-title">Weekly Roster</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Click any cell to cycle shift</div></div>
+    <div style="display:flex;gap:6px">${SHIFT_OPTIONS.filter(s=>s!=='Off').map(s=>`<span class="badge badge-green" style="font-size:10px">${s.split(' ')[0]}</span>`).join('')}</div>
+  </div></div>
+  <div class="card" style="overflow-x:auto"><div class="roster-grid" style="min-width:600px">
+    <div class="roster-cell header">Staff</div>
+    ${DAYS.map(d=>`<div class="roster-cell header">${d}</div>`).join('')}
+    ${state.staff.map(s=>`<div class="roster-cell staff-name">${s.name.split(' ')[0]}</div>
+      ${DAYS.map(d=>{const k=`${s.id}-${d}`;const sh=state.shifts[k]||'';return`<div class="roster-cell" onclick="assignShift(${s.id},'${d}')" style="cursor:pointer">${sh?`<span class="shift-badge">${sh.split(' ')[0]}</span>`:'<span class="shift-off">—</span>'}</div>`;}).join('')}`).join('')}
+  </div></div>
+  <div class="card" style="margin-top:16px"><div class="section-header"><div class="section-title">Staff Members</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+      ${state.staff.map(s=>`<div style="border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;align-items:center;gap:12px">
+        <div class="avatar" style="width:38px;height:38px;font-size:13px">${s.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">${s.name}</div><div style="font-size:11px;color:var(--muted)">${s.role}</div><div style="font-size:11px;color:var(--muted)">${s.phone}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="deleteStaff(${s.id})">×</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function assignShift(staffId,day){
+  const k=`${staffId}-${day}`;const cur=state.shifts[k]||'Off';
+  const next=SHIFT_OPTIONS[(SHIFT_OPTIONS.indexOf(cur)+1)%SHIFT_OPTIONS.length];
+  if(next==='Off')delete state.shifts[k];else state.shifts[k]=next;
+  renderRoster();
+}
+function showNewStaffModal(){
+  modal(`<div class="modal" style="max-width:420px"><div class="modal-header"><div class="modal-title">Add Staff Member</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="st-name" placeholder="e.g. Ram Bahadur"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Role</label><select class="form-control" id="st-role">${['Supervisor','Cleaner','Driver','Admin'].map(r=>`<option>${r}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="st-phone" placeholder="98XXXXXXXX"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="st-email" type="email" placeholder="staff@cleanco.np"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaff()">Add Staff</button>
+    </div>
+  </div>`);
+}
+function saveStaff(){
+  const name=document.getElementById('st-name').value.trim();
+  const role=document.getElementById('st-role').value;
+  const phone=document.getElementById('st-phone').value.trim();
+  const email=document.getElementById('st-email').value.trim();
+  if(!name){toast('Name required');return;}
+  state.staff.push({id:state.nextStaffId++,name,role,phone,email});
+  closeModal();renderRoster();toast('Staff added!');
+}
+function deleteStaff(id){if(!confirm('Remove this staff member?'))return;state.staff=state.staff.filter(s=>s.id!==id);renderRoster();toast('Staff removed');}
+
+function renderSettings(){
+  const c=state.company;
+  document.getElementById('content').innerHTML=`<div style="max-width:600px">
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-header"><div class="section-title">Company Information</div></div>
+      <div class="form-group"><label class="form-label">Company Name</label><input class="form-control" id="s-name" value="${c.name}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="s-address" value="${c.address}"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="s-phone" value="${c.phone}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="s-email" type="email" value="${c.email}"></div>
+        <div class="form-group"><label class="form-label">PAN / Tax No.</label><input class="form-control" id="s-taxno" value="${c.taxNo}"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-header"><div class="section-title">Tax Settings</div></div>
+      <div class="form-group"><label class="form-label">VAT Rate (%)</label><input class="form-control" type="number" id="s-taxrate" value="${c.taxRate}" min="0" max="100" style="max-width:120px"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="section-header"><div class="section-title">Customers</div></div>
+      <table style="margin-bottom:12px"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th></th></tr></thead><tbody>
+        ${state.customers.map(cu=>`<tr><td style="font-weight:500">${cu.name}</td><td style="color:var(--muted)">${cu.phone}</td><td style="color:var(--muted)">${cu.email}</td><td><button class="btn btn-danger btn-sm" onclick="deleteCustomer(${cu.id})">×</button></td></tr>`).join('')}
+      </tbody></table>
+      <button class="btn btn-outline btn-sm" onclick="showNewCustomerModal()">+ Add Customer</button>
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+  </div>`;
+}
+function saveSettings(){
+  state.company.name=document.getElementById('s-name').value;
+  state.company.address=document.getElementById('s-address').value;
+  state.company.phone=document.getElementById('s-phone').value;
+  state.company.email=document.getElementById('s-email').value;
+  state.company.taxNo=document.getElementById('s-taxno').value;
+  state.company.taxRate=parseFloat(document.getElementById('s-taxrate').value)||13;
+  document.getElementById('co-name-display').textContent=state.company.name.split(' ').slice(0,2).join(' ');
+  toast('Settings saved!');
+}
+function deleteCustomer(id){if(!confirm('Delete customer?'))return;state.customers=state.customers.filter(c=>c.id!==id);renderSettings();toast('Customer deleted');}
+function showNewCustomerModal(){
+  modal(`<div class="modal" style="max-width:420px"><div class="modal-header"><div class="modal-title">Add Customer</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" id="cu-name" placeholder="Customer name"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="cu-phone" placeholder="98XXXXXXXX"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="cu-email" type="email" placeholder="email@example.com"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-control" id="cu-address" placeholder="Kathmandu, Nepal"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Add Customer</button>
+    </div>
+  </div>`);
+}
+function saveCustomer(){
+  const name=document.getElementById('cu-name').value.trim();
+  const phone=document.getElementById('cu-phone').value.trim();
+  const email=document.getElementById('cu-email').value.trim();
+  const address=document.getElementById('cu-address').value.trim();
+  if(!name){toast('Name required');return;}
+  state.customers.push({id:state.nextCustId++,name,phone,email,address});
+  closeModal();renderSettings();toast('Customer added!');
+}
+
+renderDashboard();
+</script>
+</body>
+</html>
